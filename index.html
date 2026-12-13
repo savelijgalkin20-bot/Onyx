@@ -334,7 +334,7 @@ function gem(sys,contents,json){
     });
     msgs.push({role:role,content:hasImg?arr:(arr[0]?arr[0].text:'')});
   });
-  var mdl=hasImg?'meta-llama/llama-4-scout-17b-16e-instruct':'llama-3.3-70b-versatile';
+  var mdl=hasImg?'qwen/qwen3.8-27b':'openai/gpt-oss-120b';
   var body={model:mdl,messages:msgs,temperature:json?0.2:0.7};
   if(json)body.response_format={type:'json_object'};
   return fetch(URL_G,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.s.key},body:JSON.stringify(body)})
