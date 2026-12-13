@@ -369,7 +369,7 @@ function lookup(code){
     var b={k:kc||0,p:n.proteins_100g||0,f:n.fat_100g||0,c:n.carbohydrates_100g||0};
     showRes({name:(p.product_name||code)+(p.brands?' · '+p.brands.split(',')[0]:''),grams:100,calories:b.k,protein:b.p,fat:b.f,carbs:b.c},t('bc_found'),b)})
   .catch(function(e){if(!navigator.onLine){alert(t('offline'));return;}askFood([{text:'Product barcode EAN/UPC: '+code+'. Identify this exact product (especially Russian/CIS brands if prefix 460-469) and estimate its calories, proteins, fats, carbs per 100g or standard package.'}]);})
-}
+
 }
 function zh(){var h=new Map(),Z=ZXing;h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E]);h.set(Z.DecodeHintType.TRY_HARDER,true);return h}
 function found(c){closeScan();lookup(c)}
