@@ -321,14 +321,26 @@ $('bAdd').onclick=function(){
 $('bPhoto').onclick=function(){$('file').click()};
 $('bText').onclick=function(){$('textBox').classList.toggle('hide')};
 
-var URL_G='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=';
+var URL_G='https://api.groq.com/openai/v1/chat/completions';
 function gem(sys,contents,json){
-  if(!S.s.key){alert(t('needkey'));return Promise.reject(new Error(t('needkey')))}
-  if(!navigator.onLine){alert(t('offline'));return Promise.reject(new Error(t('offline')))}
-  var gc={temperature:json?0.2:0.7};if(json)gc.responseMimeType='application/json';
-  return fetch(URL_G+encodeURIComponent(S.s.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:contents,generationConfig:gc})})
-  .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return j.candidates[0].content.parts.map(function(p){return p.text||''}).join('')})});
+  if(!S.s.key){alert(t('needkey'));return Promise.reject(new Error('nokey'));}
+  if(!navigator.onLine){alert(t('offline'));return Promise.reject(new Error('off'));}
+  var hasImg=false,msgs=[{role:'system',content:sys+(json?' Reply strictly with valid JSON only.':'')}];
+  contents.forEach(function(c){
+    var role=c.role==='model'?'assistant':'user',arr=[];
+    (c.parts||[]).forEach(function(p){
+      if(p.text)arr.push({type:'text',text:p.text});
+      if(p.inlineData){hasImg=true;arr.push({type:'image_url',image_url:{url:'data:'+p.inlineData.mimeType+';base64,'+p.inlineData.data}});}
+    });
+    msgs.push({role:role,content:hasImg?arr:(arr[0]?arr[0].text:'')});
+  });
+  var mdl=hasImg?'meta-llama/llama-4-scout-17b-16e-instruct':'llama-3.3-70b-versatile';
+  var body={model:mdl,messages:msgs,temperature:json?0.2:0.7};
+  if(json)body.response_format={type:'json_object'};
+  return fetch(URL_G,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.s.key},body:JSON.stringify(body)})
+  .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error((d.error&&d.error.message)||r.status);return d.choices[0].message.content;});});
 }
+
 function foodPrompt(){return 'You are a dietitian. Identify the dish(es) and estimate the portion weight and nutrition of the WHOLE portion. Reply STRICTLY with one JSON object, no explanations, no markdown, written in '+t('lang_name')+', with fields: {"name": string (dish name), "grams": number (portion weight in grams), "calories": number (kcal), "protein": number (g), "fat": number (g), "carbs": number (g)}. If there are several dishes, sum them into one value and list them in name.'}
 function askFood(parts){
   $('loader').classList.remove('hide');$('res').classList.add('hide');
