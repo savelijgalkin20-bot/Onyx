@@ -334,9 +334,9 @@ function gem(sys,contents,json){
     });
     msgs.push({role:role,content:hasImg?arr:(arr[0]?arr[0].text:'')});
   });
-  var mdl=hasImg?'qwen/qwen3.8-27b':'openai/gpt-oss-120b';
+  var mdl=hasImg?meta-llama/llama-4-scout-17b-16e-instruct:'openai/gpt-oss-120b';
   var body={model:mdl,messages:msgs,temperature:json?0.2:0.7};
-  if(json)body.response_format={type:'json_object'};
+  
   return fetch(URL_G,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.s.key},body:JSON.stringify(body)})
   .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error((d.error&&d.error.message)||r.status);return d.choices[0].message.content;});});
 }
@@ -368,7 +368,8 @@ function lookup(code){
     var p=j.product,n=p.nutriments||{},kc=n['energy-kcal_100g'];if(kc==null&&n['energy_100g']!=null)kc=n['energy_100g']/4.184;
     var b={k:kc||0,p:n.proteins_100g||0,f:n.fat_100g||0,c:n.carbohydrates_100g||0};
     showRes({name:(p.product_name||code)+(p.brands?' · '+p.brands.split(',')[0]:''),grams:100,calories:b.k,protein:b.p,fat:b.f,carbs:b.c},t('bc_found'),b)})
-  .catch(function(e){alert(navigator.onLine?e.message:t('offline'))}).then(function(){$('loader').classList.add('hide')});
+  .catch(function(e){if(!navigator.onLine){alert(t('offline'));return;}askFood([{text:'Product barcode EAN/UPC: '+code+'. Identify this exact product (especially Russian/CIS brands if prefix 460-469) and estimate its calories, proteins, fats, carbs per 100g or standard package.'}]);})
+
 }
 function zh(){var h=new Map(),Z=ZXing;h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E]);h.set(Z.DecodeHintType.TRY_HARDER,true);return h}
 function found(c){closeScan();lookup(c)}
